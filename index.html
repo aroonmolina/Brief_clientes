@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brief de Marca y Logo — Cuestionario para el cliente</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts para la interfaz y el selector visual de tipografías -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Nunito:wght@600;700;800&family=Oswald:wght@600;700&family=Pacifico&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- jsPDF para generar el PDF estructurado en memoria -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            paper: '#F7F5F0',
+            ink: '#1F2421',
+            muted: '#646A66',
+            accent: '#B4533C',
+            accentDark: '#923E2B',
+            line: '#E5E0D8',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #1F2421;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .step-panel {
+      animation: fadeSlide 0.25s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    textarea {
+      resize: vertical;
+    }
+    .matrix-btn {
+      transition: all 0.15s ease;
+    }
+    .matrix-btn.active {
+      background-color: #B4533C;
+      color: #FFFFFF;
+      border-color: #B4533C;
+      transform: scale(1.06);
+      box-shadow: 0 4px 10px -2px rgba(180, 83, 60, 0.35);
+    }
+    .field-invalid {
+      border-color: #DC2626 !important;
+      background-color: #FEF2F2 !important;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+    }
+    .font-card.active {
+      border-color: #B4533C;
+      background-color: #FDF7F5;
+      box-shadow: 0 0 0 2px rgba(180, 83, 60, 0.25);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Barra superior fija con progreso -->
+  <header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur-md border-b border-line">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-ink text-white text-xs font-semibold">B</span>
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate">Brief de Marca y Logo</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 text-xs text-muted">
+          <span id="save-indicator" class="hidden sm:inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full transition-opacity opacity-0">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Guardado
+          </span>
+          <span id="step-label" class="font-medium text-ink">Paso 1 de 4</span>
+          <span id="progress-pct" class="text-muted">0%</span>
+        </div>
+      </div>
+
+      <!-- Barra de progreso -->
+      <div class="w-full h-1.5 bg-line rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-accent rounded-full transition-all duration-300" style="width: 25%"></div>
+      </div>
+
+      <!-- Navegación rápida por pasos -->
+      <nav class="flex items-center justify-between gap-1.5 mt-2.5 overflow-x-auto pb-0.5" aria-label="Pasos del cuestionario">
+        <button type="button" data-goto="1" class="nav-pill flex-1 min-w-[72px] text-[11px] sm:text-xs font-medium py-1.5 px-2 rounded-lg border transition-colors">
+          1. Marca
+        </button>
+        <button type="button" data-goto="2" class="nav-pill flex-1 min-w-[72px] text-[11px] sm:text-xs font-medium py-1.5 px-2 rounded-lg border transition-colors">
+          2. Producto
+        </button>
+        <button type="button" data-goto="3" class="nav-pill flex-1 min-w-[72px] text-[11px] sm:text-xs font-medium py-1.5 px-2 rounded-lg border transition-colors">
+          3. Personalidad
+        </button>
+        <button type="button" data-goto="4" class="nav-pill flex-1 min-w-[72px] text-[11px] sm:text-xs font-medium py-1.5 px-2 rounded-lg border transition-colors">
+          4. Enfoque
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <section class="mb-6">
+      <p class="text-xs uppercase tracking-[0.14em] text-accent font-semibold mb-1.5">Brief de diseño e identidad</p>
+      <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-tight">Cuestionario para el cliente</h2>
+      <p class="text-sm sm:text-base text-muted mt-2 leading-relaxed">
+        Tómate tu tiempo para responder. Todo se guarda automáticamente en tu dispositivo para que no pierdas nada si cierras la página. Al finalizar, podrás enviarme tus respuestas en PDF desde tu celular o computadora.
+      </p>
+    </section>
+
+    <form id="brief-form" class="space-y-6" novalidate>
+
+      <!-- PASO 1: SOBRE LA MARCA -->
+      <div id="step-1" class="step-panel bg-white rounded-2xl border border-line shadow-sm p-5 sm:p-8 space-y-6">
+        <div class="border-b border-line pb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-accent">Sección 1 de 4</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1">Sobre la marca</h3>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <label for="s1_nombre" class="block text-sm font-semibold text-ink mb-1.5">
+              1. ¿Cuál es el nombre de tu marca? ¿De dónde viene?
+            </label>
+            <textarea id="s1_nombre" name="s1_nombre" rows="3" placeholder="Escribe el nombre y su historia o significado..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s1_equipo" class="block text-sm font-semibold text-ink mb-1.5">
+              2. ¿Quién forma el equipo?
+            </label>
+            <textarea id="s1_equipo" name="s1_equipo" rows="3" placeholder="Nombres, roles o cuántas personas forman parte del proyecto..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s1_anio" class="block text-sm font-semibold text-ink mb-1.5">
+              3. ¿En qué año se creó la empresa?
+            </label>
+            <input id="s1_anio" name="s1_anio" type="text" inputmode="numeric" placeholder="Ej. 2024 o en proceso de lanzamiento" class="w-full sm:w-1/2 rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20" />
+          </div>
+
+          <div>
+            <label for="s1_experiencia" class="block text-sm font-semibold text-ink mb-1.5">
+              4. ¿Qué experiencia tenéis en el sector?
+            </label>
+            <textarea id="s1_experiencia" name="s1_experiencia" rows="3" placeholder="Cuéntame brevemente tu trayectoria o experiencia previa..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s1_contacto" class="block text-sm font-semibold text-ink mb-1.5">
+              5. ¿Cuál será el horario, la ubicación del despacho, teléfonos, ...?
+            </label>
+            <textarea id="s1_contacto" name="s1_contacto" rows="3" placeholder="Horario de atención, ciudad/dirección, WhatsApp, correo, redes..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s1_filosofia" class="block text-sm font-semibold text-ink mb-1.5">
+              6. ¿Cuál es vuestra filosofía de trabajo?
+            </label>
+            <textarea id="s1_filosofia" name="s1_filosofia" rows="3" placeholder="Principios, valores o forma de tratar a los clientes..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 2: SOBRE EL PRODUCTO/S O SERVICIO/S -->
+      <div id="step-2" class="step-panel hidden bg-white rounded-2xl border border-line shadow-sm p-5 sm:p-8 space-y-6">
+        <div class="border-b border-line pb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-accent">Sección 2 de 4</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1">Sobre el producto/s o servicio/s</h3>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <label for="s2_producto" class="block text-sm font-semibold text-ink mb-1.5">
+              1. ¿En qué consiste tu producto/s o servicio/s?
+            </label>
+            <textarea id="s2_producto" name="s2_producto" rows="3" placeholder="Describe qué vendes o qué soluciones ofreces..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s2_fabricacion" class="block text-sm font-semibold text-ink mb-1.5">
+              2. ¿Cómo es el proceso de fabricación?
+            </label>
+            <textarea id="s2_fabricacion" name="s2_fabricacion" rows="3" placeholder="Artesanal, industrial, digital, paso a paso del servicio..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s2_destacar" class="block text-sm font-semibold text-ink mb-1.5">
+              3. ¿Algo que destacar que pueda resultar interesante a la hora de comunicar?
+            </label>
+            <textarea id="s2_destacar" name="s2_destacar" rows="3" placeholder="Materiales, garantías, rapidez, sostenibilidad, detalle especial..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s2_precio" class="block text-sm font-semibold text-ink mb-1.5">
+              4. ¿Cuál será el precio medio?
+            </label>
+            <input id="s2_precio" name="s2_precio" type="text" placeholder="Ej. S/ 80 - S/ 150, €50, económico, gama alta..." class="w-full sm:w-2/3 rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20" />
+          </div>
+
+          <div>
+            <label for="s2_competencia" class="block text-sm font-semibold text-ink mb-1.5">
+              5. ¿Qué competencia directa tienes?
+            </label>
+            <textarea id="s2_competencia" name="s2_competencia" rows="3" placeholder="Nombres de marcas o negocios similares..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s2_diferencial" class="block text-sm font-semibold text-ink mb-1.5">
+              6. ¿Por qué alguien debería comprar tu marca y no la de la competencia? ¿Qué valores diferenciales tendrá tu marca?
+            </label>
+            <textarea id="s2_diferencial" name="s2_diferencial" rows="3" placeholder="Tu ventaja principal o aquello que te hace único..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 3: SOBRE LA MARCA Y SU PERSONALIDAD -->
+      <div id="step-3" class="step-panel hidden bg-white rounded-2xl border border-line shadow-sm p-5 sm:p-8 space-y-6">
+        <div class="border-b border-line pb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-accent">Sección 3 de 4</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1">Sobre la marca y su personalidad</h3>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <label for="s3_publico" class="block text-sm font-semibold text-ink mb-1.5">
+              1. ¿A quién te quieres dirigir? ¿Cómo son?
+            </label>
+            <textarea id="s3_publico" name="s3_publico" rows="3" placeholder="Hombres, mujeres, edad, aficiones, estilo de vida..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s3_comunicacion" class="block text-sm font-semibold text-ink mb-1.5">
+              2. ¿Cómo quieres comunicarte con tu público?
+            </label>
+            <textarea id="s3_comunicacion" name="s3_comunicacion" rows="3" placeholder="Tono cercano, formal, divertido, educativo, en redes sociales..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s3_comunicacion_previa" class="block text-sm font-semibold text-ink mb-1.5">
+              3. ¿Has hecho algo de comunicación hasta ahora?
+            </label>
+            <textarea id="s3_comunicacion_previa" name="s3_comunicacion_previa" rows="2" placeholder="Publicidad, redes, folletos, boca a boca..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s3_feedback" class="block text-sm font-semibold text-ink mb-1.5">
+              4. Del feedback que has podido recabar hasta ahora acerca de tu marca, ¿qué conclusiones sacas?
+            </label>
+            <textarea id="s3_feedback" name="s3_feedback" rows="3" placeholder="Qué valoran más tus clientes o qué sugerencias te han dado..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s3_referentes" class="block text-sm font-semibold text-ink mb-1.5">
+              5. ¿Qué marcas te gustan y razones?
+            </label>
+            <textarea id="s3_referentes" name="s3_referentes" rows="3" placeholder="Aunque no sean de tu sector (ej. Apple por su minimalismo)..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+
+          <div>
+            <label for="s3_como_marca" class="block text-sm font-semibold text-ink mb-1.5">
+              6. ¿Cómo quieres que sea tu marca?
+            </label>
+            <textarea id="s3_como_marca" name="s3_como_marca" rows="3" placeholder="Sensación general o palabras clave que te gustaría transmitir..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"></textarea>
+          </div>
+        </div>
+
+        <!-- Matriz fija de 12 filas de personalidad -->
+        <div class="pt-4 border-t border-line">
+          <h4 class="text-base font-semibold text-ink">Ejercicio: Personalidad de marca</h4>
+          <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
+            Selecciona el punto que defina mejor cómo quieres que se perciba tu marca (<strong>2 es más que 1, 0 es neutro</strong>). Una opción por fila.
+          </p>
+
+          <div class="hidden sm:grid grid-cols-[1fr_auto_1fr] items-center gap-3 mt-5 mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <span class="text-right">Más hacia la izquierda</span>
+            <div class="flex items-center gap-2 w-[196px] justify-between px-2.5">
+              <span>2</span><span>1</span><span>0</span><span>1</span><span>2</span>
+            </div>
+            <span>Más hacia la derecha</span>
+          </div>
+
+          <div id="matrix-container" class="space-y-3 mt-4 sm:mt-1">
+            <!-- 12 filas fijas renderizadas por JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 4: EJERCICIO DE PERSONALIDAD -->
+      <div id="step-4" class="step-panel hidden bg-white rounded-2xl border border-line shadow-sm p-5 sm:p-8 space-y-6">
+        <div class="border-b border-line pb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-accent">Sección 4 de 4</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1">Ejercicio de personalidad</h3>
+          <p class="text-sm text-muted mt-1">¿Qué sería tu marca si fuera:</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          <div>
+            <label for="s4_animal" class="block text-sm font-semibold text-ink mb-1.5">Un animal:</label>
+            <input id="s4_animal" name="s4_animal" type="text" placeholder="Ej. Zorro, águila, perro fiel..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20" />
+          </div>
+
+          <div>
+            <label for="s4_persona" class="block text-sm font-semibold text-ink mb-1.5">Un tipo de persona/s:</label>
+            <input id="s4_persona" name="s4_persona" type="text" placeholder="Ej. Un artesano apasionado..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20" />
+          </div>
+
+          <div>
+            <label for="s4_paisaje" class="block text-sm font-semibold text-ink mb-1.5">Un paisaje:</label>
+            <input id="s4_paisaje" name="s4_paisaje" type="text" placeholder="Ej. Bosque otoñal, ciudad moderna..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20" />
+          </div>
+
+          <div>
+            <label for="s4_transporte" class="block text-sm font-semibold text-ink mb-1.5">Un medio de transporte/vehículo:</label>
+            <input id="s4_transporte" name="s4_transporte" type="text" placeholder="Ej. Bicicleta clásica, auto eléctrico..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20" />
+          </div>
+
+          <div>
+            <label for="s4_color" class="block text-sm font-semibold text-ink mb-1.5">Un color:</label>
+            <input id="s4_color" name="s4_color" type="text" placeholder="Ej. Verde oliva, terracota, azul marino..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20" />
+          </div>
+
+          <div>
+            <label for="s4_objeto" class="block text-sm font-semibold text-ink mb-1.5">Un objeto personal:</label>
+            <input id="s4_objeto" name="s4_objeto" type="text" placeholder="Ej. Una libreta de cuero, un reloj..." class="w-full rounded-xl border border-line bg-[#FAF9F7] px-3.5 py-2.5 text-sm sm:text-base text-ink placeholder:text-stone-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20" />
+          </div>
+
+          <div class="sm:col-span-2 pt-2">
+            <label class="block text-sm font-semibold text-ink mb-1">Un tipo de letra:</label>
+            <p class="text-xs text-muted mb-3">Elige el estilo visual que mejor representa cómo quieres que se vea tu marca:</p>
+            <input type="hidden" id="s4_letra" name="s4_letra" value="" />
+            <div id="font-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl">
+              <!-- 6 tarjetas visuales renderizadas por JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aviso de validación -->
+      <div id="validation-banner" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm text-red-900 flex items-center gap-2.5">
+        <svg class="w-4 h-4 shrink-0 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        <span id="validation-text">Completa todos los campos de esta sección para continuar.</span>
+      </div>
+
+      <!-- Barra de navegación inferior -->
+      <div id="bottom-nav" class="flex items-center justify-end gap-3 pt-2">
+        <button type="button" id="prev-btn" class="hidden inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl border border-line bg-white hover:bg-stone-50 text-ink text-sm font-medium transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Volver
+        </button>
+
+        <button type="button" id="next-btn" class="inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-xl bg-ink hover:bg-black text-white text-sm font-semibold transition-all active:scale-[0.98]">
+          Siguiente
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <button type="button" id="submit-btn" class="hidden inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-xl bg-accent hover:bg-accentDark text-white text-sm font-semibold shadow-sm transition-all active:scale-[0.98]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Enviar respuestas
+        </button>
+      </div>
+    </form>
+
+    <!-- Pie discreto -->
+    <footer class="mt-10 pt-6 border-t border-line/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
+      <p>Tus respuestas se guardan automáticamente en tu navegador.</p>
+      <button type="button" id="reset-btn" class="text-muted hover:text-red-700 underline underline-offset-2 transition-colors">
+        Borrar y empezar de nuevo
+      </button>
+    </footer>
+  </main>
+
+  <!-- MODAL UNIFICADO DE ENVÍO (EXACTAMENTE 3 OPCIONES) -->
+  <div id="share-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-line overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-line flex items-start justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-2">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            PDF listo
+          </span>
+          <h3 class="font-serif text-xl font-bold text-ink">Enviar respuestas</h3>
+          <p class="text-xs sm:text-sm text-muted mt-1">
+            Elige cómo prefieres enviarme tu cuestionario.
+          </p>
+        </div>
+        <button type="button" id="close-modal-btn" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-stone-100" aria-label="Cerrar ventana">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-3">
+        <!-- 1. Compartir como PDF -->
+        <button type="button" id="modal-native-share" class="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-accent hover:bg-accentDark text-white font-semibold text-sm shadow-sm transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Compartir como PDF
+          </span>
+          <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-md">Apps</span>
+        </button>
+
+        <!-- 2. Descargar PDF -->
+        <button type="button" id="modal-download-btn" class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-line bg-[#FAF9F7] hover:bg-stone-100 text-ink font-medium text-sm transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Descargar PDF
+          </span>
+          <span id="pdf-filename-label" class="text-xs text-muted truncate max-w-[140px]">Brief_Cliente.pdf</span>
+        </button>
+
+        <!-- 3. Copiar como texto -->
+        <button type="button" id="modal-copy-btn" class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-line bg-white hover:bg-stone-50 text-ink font-medium text-sm transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-5 h-5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            Copiar como texto
+          </span>
+          <span class="text-xs text-muted">Portapapeles</span>
+        </button>
+
+        <p id="modal-fallback-notice" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          Tu navegador no permite compartir archivos directamente. Usa el botón <strong>Descargar PDF</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PARA REINICIAR -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-line p-6">
+      <h3 class="font-serif text-lg font-bold text-ink">¿Empezar de nuevo?</h3>
+      <p class="text-sm text-muted mt-2">Se borrarán todas las respuestas guardadas en este navegador. Esta acción no se puede deshacer.</p>
+      <div class="flex items-center justify-end gap-2.5 mt-5">
+        <button type="button" id="cancel-reset-btn" class="px-4 py-2 rounded-xl border border-line bg-white hover:bg-stone-50 text-sm font-medium text-ink">Cancelar</button>
+        <button type="button" id="confirm-reset-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-semibold text-white">Sí, borrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificación -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden bg-ink text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const STORAGE_KEY = 'brief_marca_logo_v3';
+      const totalSteps = 4;
+      let currentStep = 1;
+      let maxUnlockedStep = 1;
+
+      // Exactamente 12 filas fijas del cuestionario
+      const DEFAULT_MATRIX = [
+        { id: 'm1', left: 'Cara', right: 'Barata', value: null },
+        { id: 'm2', left: 'Ecológica', right: 'Indiferente al medio ambiente', value: null },
+        { id: 'm3', left: 'Masculina', right: 'Femenina', value: null },
+        { id: 'm4', left: 'Adulta', right: 'Infantil', value: null },
+        { id: 'm5', left: 'Divertida', right: 'Seria', value: null },
+        { id: 'm6', left: 'Gourmet', right: 'Popular', value: null },
+        { id: 'm7', left: 'Local', right: 'Internacional', value: null },
+        { id: 'm8', left: 'La usa todo el mundo', right: 'Exclusiva: solo accesible a unos pocos', value: null },
+        { id: 'm9', left: 'Colorida', right: 'Neutra', value: null },
+        { id: 'm10', left: 'Elegante', right: 'Desenfadada', value: null },
+        { id: 'm11', left: 'Clásica', right: 'Moderna', value: null },
+        { id: 'm12', left: 'Orgánica', right: 'Tecnológica', value: null },
+      ];
+
+      // 6 tarjetas visuales de tipografía con Google Fonts
+      const FONT_OPTIONS = [
+        {
+          id: 'clasica',
+          label: 'Clásica Serif',
+          desc: 'Atemporal, tradicional y confiable',
+          style: "font-family: 'Playfair Display', Georgia, serif; font-weight: 700;",
+        },
+        {
+          id: 'moderna',
+          label: 'Moderna Sans-Serif',
+          desc: 'Limpia, actual y muy legible',
+          style: "font-family: 'Montserrat', 'Inter', sans-serif; font-weight: 700; letter-spacing: -0.02em;",
+        },
+        {
+          id: 'elegante',
+          label: 'Elegante Editorial',
+          desc: 'Sofisticada, fina y exclusiva',
+          style: "font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-style: italic; font-size: 1.4rem;",
+        },
+        {
+          id: 'amigable',
+          label: 'Amigable Redondeada',
+          desc: 'Cercana, cálida y accesible',
+          style: "font-family: 'Nunito', sans-serif; font-weight: 800;",
+        },
+        {
+          id: 'fuerte',
+          label: 'Fuerte / Geométrica',
+          desc: 'Audaz, directa y con carácter',
+          style: "font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;",
+        },
+        {
+          id: 'artesanal',
+          label: 'Artesanal / Manuscrita',
+          desc: 'Personal, creativa y hecha a mano',
+          style: "font-family: 'Pacifico', cursive; font-weight: 400; font-size: 1.3rem;",
+        },
+      ];
+
+      const SCALE_OPTIONS = [
+        { key: 'L2', label: '2' },
+        { key: 'L1', label: '1' },
+        { key: 'N0', label: '0' },
+        { key: 'R1', label: '1' },
+        { key: 'R2', label: '2' },
+      ];
+
+      let state = {
+        fields: {},
+        matrix: JSON.parse(JSON.stringify(DEFAULT_MATRIX)),
+      };
+
+      let lastPdfFile = null;
+      let lastPdfBlob = null;
+      let lastPdfName = 'Brief_Cliente.pdf';
+
+      // Referencias DOM seguras
+      const formEl = document.getElementById('brief-form');
+      const matrixContainer = document.getElementById('matrix-container');
+      const fontOptionsGrid = document.getElementById('font-options-grid');
+      const validationBanner = document.getElementById('validation-banner');
+      const validationText = document.getElementById('validation-text');
+      const saveIndicator = document.getElementById('save-indicator');
+      const progressBar = document.getElementById('progress-bar');
+      const progressPct = document.getElementById('progress-pct');
+      const stepLabel = document.getElementById('step-label');
+      const bottomNav = document.getElementById('bottom-nav');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const submitBtn = document.getElementById('submit-btn');
+      const shareModal = document.getElementById('share-modal');
+      const resetModal = document.getElementById('reset-modal');
+      const toastEl = document.getElementById('toast');
+      const modalFallbackNotice = document.getElementById('modal-fallback-notice');
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 2600);
+      }
+
+      // Cargar desde localStorage
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.fields && typeof parsed.fields === 'object') {
+              state.fields = parsed.fields;
+            }
+            if (parsed && Array.isArray(parsed.matrix)) {
+              state.matrix = DEFAULT_MATRIX.map((defRow) => {
+                const savedRow = parsed.matrix.find((r) => r && r.id === defRow.id);
+                return {
+                  ...defRow,
+                  value: savedRow && savedRow.value !== undefined ? savedRow.value : null,
+                };
+              });
+            }
+          }
+        } catch (err) {
+          console.warn('No se pudo cargar localStorage:', err);
+        }
+
+        if (formEl) {
+          formEl.querySelectorAll('[name]').forEach((el) => {
+            if (state.fields[el.name] !== undefined) {
+              el.value = state.fields[el.name];
+            }
+          });
+        }
+
+        recalculateMaxUnlocked();
+      }
+
+      // Guardar en localStorage
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (saveIndicator) saveIndicator.classList.remove('opacity-0');
+        } catch (err) {
+          console.warn('No se pudo guardar en localStorage:', err);
+        }
+        recalculateMaxUnlocked();
+        updateProgress();
+        updateNavPills();
+        updateActionButtonsVisualState();
+      }
+
+      // Renderizar matriz fija de 12 filas
+      function renderMatrix() {
+        if (!matrixContainer) return;
+        matrixContainer.innerHTML = '';
+        state.matrix.forEach((row, index) => {
+          const wrapper = document.createElement('div');
+          wrapper.dataset.matrixRow = String(index);
+          wrapper.className = 'rounded-xl border border-line bg-[#FAF9F7] p-3 sm:px-4 sm:py-2.5 transition-colors';
+          wrapper.innerHTML = `
+            <div class="flex flex-col sm:grid sm:grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+              <div class="w-full flex sm:block justify-between items-center text-xs sm:text-sm font-medium text-ink sm:text-right">
+                <span>${row.left}</span>
+                <span class="sm:hidden text-muted text-[11px]">← →</span>
+                <span class="sm:hidden">${row.right}</span>
+              </div>
+              <div class="flex items-center justify-between sm:justify-center gap-2 w-full sm:w-[196px]">
+                ${SCALE_OPTIONS.map((opt) => `
+                  <button type="button" data-matrix-idx="${index}" data-val="${opt.key}"
+                    aria-label="${row.left} vs ${row.right}: ${opt.label}"
+                    class="matrix-btn ${row.value === opt.key ? 'active' : ''} w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-line bg-white text-xs font-semibold text-ink hover:border-accent">
+                    ${opt.label}
+                  </button>
+                `).join('')}
+              </div>
+              <span class="hidden sm:block text-sm font-medium text-ink">${row.right}</span>
+            </div>
+          `;
+          matrixContainer.appendChild(wrapper);
+        });
+      }
+
+      // Renderizar 6 tarjetas de tipografía con vista previa dinámica ('Tu Marca' por defecto)
+      function renderFontOptions() {
+        if (!fontOptionsGrid) return;
+        const rawBrand = (state.fields.s1_nombre || '').trim();
+        const previewBrand = rawBrand
+          ? (rawBrand.split(/[\n.,;:]/)[0].trim().slice(0, 22) || 'Tu Marca')
+          : 'Tu Marca';
+        const selected = state.fields.s4_letra || '';
+        fontOptionsGrid.innerHTML = '';
+
+        FONT_OPTIONS.forEach((opt) => {
+          const isActive = selected === opt.label;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.fontLabel = opt.label;
+          btn.className = `font-card ${isActive ? 'active' : ''} text-left rounded-xl border border-line bg-[#FAF9F7] hover:bg-white p-3.5 transition-all flex flex-col justify-between gap-2`;
+          btn.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-semibold text-ink leading-snug">${opt.label}</p>
+                <p class="text-[11px] text-muted mt-0.5">${opt.desc}</p>
+              </div>
+              <span class="shrink-0 mt-0.5 h-4 w-4 rounded-full border-2 flex items-center justify-center ${isActive ? 'border-accent bg-accent' : 'border-stone-300 bg-white'}">
+                ${isActive ? '<span class="h-1.5 w-1.5 rounded-full bg-white"></span>' : ''}
+              </span>
+            </div>
+            <div class="pt-2 border-t border-line/70 text-lg text-ink truncate" style="${opt.style}">
+              ${previewBrand}
+            </div>
+          `;
+          fontOptionsGrid.appendChild(btn);
+        });
+      }
+
+      // Eventos de selección de tipografía
+      if (fontOptionsGrid) {
+        fontOptionsGrid.addEventListener('click', (e) => {
+          const card = e.target.closest('button[data-font-label]');
+          if (!card) return;
+          const label = card.dataset.fontLabel;
+          state.fields.s4_letra = label;
+          const hiddenInput = document.getElementById('s4_letra');
+          if (hiddenInput) hiddenInput.value = label;
+          fontOptionsGrid.classList.remove('field-invalid');
+          renderFontOptions();
+          saveState();
+        });
+      }
+
+      // Eventos de selección en la matriz
+      if (matrixContainer) {
+        matrixContainer.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-matrix-idx]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.matrixIdx);
+          const val = btn.dataset.val;
+          if (!state.matrix[idx]) return;
+          state.matrix[idx].value = state.matrix[idx].value === val ? null : val;
+          const rowEl = matrixContainer.querySelector(`[data-matrix-row="${idx}"]`);
+          if (rowEl && state.matrix[idx].value !== null) {
+            rowEl.classList.remove('field-invalid');
+          }
+          renderMatrix();
+          saveState();
+        });
+      }
+
+      // Sincronizar campos de texto con estado
+      if (formEl) {
+        formEl.querySelectorAll('input:not([type="hidden"]), textarea').forEach((el) => {
+          const sync = () => {
+            state.fields[el.name] = el.value;
+            if (el.value.trim().length > 0) {
+              el.classList.remove('field-invalid');
+            }
+            if (el.name === 's1_nombre') {
+              renderFontOptions();
+            }
+            saveState();
+          };
+          el.addEventListener('input', sync);
+          el.addEventListener('change', sync);
+        });
+      }
+
+      // Obtener campos faltantes de un paso
+      function getMissingForStep(step) {
+        const panel = document.getElementById(`step-${step}`);
+        if (!panel) return { count: 0, elements: [] };
+        const missingEls = [];
+
+        panel.querySelectorAll('[name]').forEach((el) => {
+          const val = (state.fields[el.name] !== undefined ? String(state.fields[el.name]) : '').trim();
+          if (val.length === 0) {
+            missingEls.push(el.name === 's4_letra' ? fontOptionsGrid : el);
+          }
+        });
+
+        if (step === 3 && matrixContainer) {
+          state.matrix.forEach((row, idx) => {
+            if (row.value === null || row.value === undefined) {
+              const rowEl = matrixContainer.querySelector(`[data-matrix-row="${idx}"]`);
+              if (rowEl) missingEls.push(rowEl);
+            }
+          });
+        }
+
+        return { count: missingEls.length, elements: missingEls.filter(Boolean) };
+      }
+
+      // Calcular paso máximo desbloqueado
+      function recalculateMaxUnlocked() {
+        let unlocked = 1;
+        for (let s = 1; s < totalSteps; s++) {
+          if (getMissingForStep(s).count === 0) {
+            unlocked = s + 1;
+          } else {
+            break;
+          }
+        }
+        maxUnlockedStep = Math.max(unlocked, currentStep);
+      }
+
+      // Nunca usar disabled nativo en Siguiente / Enviar
+      function updateActionButtonsVisualState() {
+        const { count } = getMissingForStep(currentStep);
+        const isComplete = count === 0;
+        if (nextBtn) nextBtn.classList.toggle('opacity-70', !isComplete);
+        if (submitBtn) submitBtn.classList.toggle('opacity-70', !isComplete);
+        if (isComplete && validationBanner) {
+          validationBanner.classList.add('hidden');
+        }
+      }
+
+      // Validar paso actual
+      function validateCurrentStep() {
+        document.querySelectorAll('.field-invalid').forEach((el) => el.classList.remove('field-invalid'));
+        const { count, elements } = getMissingForStep(currentStep);
+        if (count === 0) {
+          if (validationBanner) validationBanner.classList.add('hidden');
+          return true;
+        }
+        elements.forEach((el) => el.classList.add('field-invalid'));
+        const msg = count === 1
+          ? 'Falta 1 campo por completar en esta sección para continuar.'
+          : `Faltan ${count} campos por completar en esta sección para continuar.`;
+        if (validationText) validationText.textContent = msg;
+        if (validationBanner) validationBanner.classList.remove('hidden');
+        showToast(msg);
+        if (elements[0] && typeof elements[0].scrollIntoView === 'function') {
+          elements[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return false;
+      }
+
+      // Actualizar barra de progreso total
+      function updateProgress() {
+        if (!formEl) return;
+        const fieldNames = Array.from(formEl.querySelectorAll('[name]')).map((el) => el.name);
+        const totalFields = fieldNames.length + state.matrix.length;
+        let filled = 0;
+
+        fieldNames.forEach((n) => {
+          if (state.fields[n] && String(state.fields[n]).trim().length > 0) filled++;
+        });
+        state.matrix.forEach((m) => {
+          if (m.value !== null && m.value !== undefined) filled++;
+        });
+
+        const pct = totalFields ? Math.round((filled / totalFields) * 100) : 0;
+        if (progressPct) progressPct.textContent = `${pct}%`;
+        if (progressBar) {
+          const visualWidth = Math.max(pct, Math.round((currentStep / totalSteps) * 25));
+          progressBar.style.width = `${visualWidth}%`;
+        }
+      }
+
+      function updateNavPills() {
+        document.querySelectorAll('.nav-pill').forEach((pill) => {
+          const pStep = Number(pill.dataset.goto);
+          if (pStep === currentStep) {
+            pill.className = 'nav-pill flex-1 min-w-[72px] text-[11px] sm:text-xs font-semibold py-1.5 px-2 rounded-lg border border-ink bg-ink text-white transition-colors';
+          } else if (pStep <= maxUnlockedStep) {
+            pill.className = 'nav-pill flex-1 min-w-[72px] text-[11px] sm:text-xs font-medium py-1.5 px-2 rounded-lg border border-line bg-white text-ink hover:border-stone-400 transition-colors';
+          } else {
+            pill.className = 'nav-pill flex-1 min-w-[72px] text-[11px] sm:text-xs font-medium py-1.5 px-2 rounded-lg border border-line bg-stone-100/70 text-stone-400 cursor-not-allowed transition-colors';
+          }
+        });
+      }
+
+      // Cambiar de paso (oculta completamente 'Volver' en el Paso 1)
+      function goToStep(step) {
+        currentStep = Math.max(1, Math.min(totalSteps, step));
+        for (let i = 1; i <= totalSteps; i++) {
+          const panel = document.getElementById(`step-${i}`);
+          if (panel) panel.classList.toggle('hidden', i !== currentStep);
+        }
+        if (stepLabel) stepLabel.textContent = `Paso ${currentStep} de ${totalSteps}`;
+
+        if (prevBtn) {
+          prevBtn.classList.toggle('hidden', currentStep === 1);
+        }
+        if (bottomNav) {
+          bottomNav.classList.toggle('justify-end', currentStep === 1);
+          bottomNav.classList.toggle('justify-between', currentStep > 1);
+        }
+        if (nextBtn) nextBtn.classList.toggle('hidden', currentStep === totalSteps);
+        if (submitBtn) submitBtn.classList.toggle('hidden', currentStep !== totalSteps);
+
+        if (validationBanner) validationBanner.classList.add('hidden');
+        recalculateMaxUnlocked();
+        updateNavPills();
+        updateProgress();
+        updateActionButtonsVisualState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Navegación superior
+      document.querySelectorAll('.nav-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const target = Number(pill.dataset.goto);
+          if (target <= currentStep || target <= maxUnlockedStep) {
+            goToStep(target);
+          } else {
+            validateCurrentStep();
+          }
+        });
+      });
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => goToStep(currentStep - 1));
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (!validateCurrentStep()) return;
+          goToStep(currentStep + 1);
+        });
+      }
+
+      // Utilidades PDF y texto plano
+      function getBrandNameClean() {
+        const raw = (state.fields.s1_nombre || '').trim();
+        if (!raw) return 'Cliente';
+        const firstLine = raw.split(/[\n.,;:]/)[0].trim();
+        return firstLine.slice(0, 32) || 'Cliente';
+      }
+
+      function sanitizeFilename(name) {
+        return name
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-zA-Z0-9_-]+/g, '_')
+          .replace(/^_+|_+$/g, '') || 'Cliente';
+      }
+
+      function formatMatrixValue(row) {
+        const labels = {
+          L2: '[X] 2   [ ] 1   [ ] 0   [ ] 1   [ ] 2',
+          L1: '[ ] 2   [X] 1   [ ] 0   [ ] 1   [ ] 2',
+          N0: '[ ] 2   [ ] 1   [X] 0   [ ] 1   [ ] 2',
+          R1: '[ ] 2   [ ] 1   [ ] 0   [X] 1   [ ] 2',
+          R2: '[ ] 2   [ ] 1   [ ] 0   [ ] 1   [X] 2',
+        };
+        return labels[row.value] || '[ ] 2   [ ] 1   [ ] 0   [ ] 1   [ ] 2';
+      }
+
+      function buildTextSummary() {
+        const f = state.fields;
+        const val = (k) => (f[k] && String(f[k]).trim()) ? String(f[k]).trim() : '(Sin responder)';
+        const lines = [
+          `BRIEF DE MARCA Y LOGO — ${getBrandNameClean().toUpperCase()}`,
+          `Fecha: ${new Date().toLocaleDateString('es-ES')}`,
+          '',
+          '1. SOBRE LA MARCA',
+          `• Nombre y origen: ${val('s1_nombre')}`,
+          `• Equipo: ${val('s1_equipo')}`,
+          `• Año de creación: ${val('s1_anio')}`,
+          `• Experiencia en el sector: ${val('s1_experiencia')}`,
+          `• Horario, ubicación y contacto: ${val('s1_contacto')}`,
+          `• Filosofía de trabajo: ${val('s1_filosofia')}`,
+          '',
+          '2. SOBRE EL PRODUCTO O SERVICIO',
+          `• Producto/s o servicio/s: ${val('s2_producto')}`,
+          `• Proceso de fabricación: ${val('s2_fabricacion')}`,
+          `• Algo que destacar: ${val('s2_destacar')}`,
+          `• Precio medio: ${val('s2_precio')}`,
+          `• Competencia directa: ${val('s2_competencia')}`,
+          `• Valores diferenciales: ${val('s2_diferencial')}`,
+          '',
+          '3. SOBRE LA MARCA Y SU PERSONALIDAD',
+          `• Público objetivo: ${val('s3_publico')}`,
+          `• Cómo comunicarse: ${val('s3_comunicacion')}`,
+          `• Comunicación previa: ${val('s3_comunicacion_previa')}`,
+          `• Conclusiones de feedback: ${val('s3_feedback')}`,
+          `• Marcas referentes: ${val('s3_referentes')}`,
+          `• Cómo quieres que sea la marca: ${val('s3_como_marca')}`,
+          '',
+          'MATRIZ DE PERSONALIDAD (2 es más que 1, 0 es neutro)',
+        ];
+
+        state.matrix.forEach((m) => {
+          const map = { L2: `${m.left} (2)`, L1: `${m.left} (1)`, N0: 'Neutro (0)', R1: `${m.right} (1)`, R2: `${m.right} (2)` };
+          lines.push(`• ${m.left} ↔ ${m.right}: ${map[m.value] || 'Sin elegir'}`);
+        });
+
+        lines.push(
+          '',
+          '4. EJERCICIO DE PERSONALIDAD',
+          `• Un animal: ${val('s4_animal')}`,
+          `• Un tipo de persona/s: ${val('s4_persona')}`,
+          `• Un paisaje: ${val('s4_paisaje')}`,
+          `• Un vehículo/transporte: ${val('s4_transporte')}`,
+          `• Un color: ${val('s4_color')}`,
+          `• Un objeto personal: ${val('s4_objeto')}`,
+          `• Un tipo de letra: ${val('s4_letra')}`,
+        );
+
+        return lines.join('\n');
+      }
+
+      function generatePdfBlob() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          throw new Error('La librería jsPDF no está disponible.');
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 16;
+        const contentW = pageW - margin * 2;
+        let y = 20;
+
+        const checkPage = (needed = 14) => {
+          if (y + needed > pageH - 16) {
+            doc.addPage();
+            y = 18;
+          }
+        };
+
+        const addSectionTitle = (title) => {
+          checkPage(18);
+          y += 4;
+          doc.setDrawColor(180, 83, 60);
+          doc.setLineWidth(0.6);
+          doc.line(margin, y, margin + contentW, y);
+          y += 6;
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(12);
+          doc.setTextColor(180, 83, 60);
+          doc.text(title.toUpperCase(), margin, y);
+          y += 7;
+        };
+
+        const addQA = (question, answer) => {
+          const ansText = (answer && String(answer).trim()) ? String(answer).trim() : '(Sin responder)';
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.setTextColor(31, 36, 33);
+          const qLines = doc.splitTextToSize(question, contentW);
+          checkPage(qLines.length * 4.5 + 8);
+          doc.text(qLines, margin, y);
+          y += qLines.length * 4.5 + 1.5;
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.5);
+          doc.setTextColor(75, 80, 77);
+          const aLines = doc.splitTextToSize(ansText, contentW);
+          aLines.forEach((line) => {
+            checkPage(5);
+            doc.text(line, margin, y);
+            y += 4.6;
+          });
+          y += 3.5;
+        };
+
+        const brandTitle = getBrandNameClean();
+        doc.setFillColor(31, 36, 33);
+        doc.rect(0, 0, pageW, 28, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(17);
+        doc.setTextColor(255, 255, 255);
+        doc.text('Brief de Marca y Logo', margin, 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(220, 215, 208);
+        doc.text(`Marca: ${brandTitle}   |   Fecha: ${new Date().toLocaleDateString('es-ES')}`, margin, 21);
+        y = 36;
+
+        const f = state.fields;
+
+        addSectionTitle('1. Sobre la marca');
+        addQA('1. ¿Cuál es el nombre de tu marca? ¿De dónde viene?', f.s1_nombre);
+        addQA('2. ¿Quién forma el equipo?', f.s1_equipo);
+        addQA('3. ¿En qué año se creó la empresa?', f.s1_anio);
+        addQA('4. ¿Qué experiencia tenéis en el sector?', f.s1_experiencia);
+        addQA('5. ¿Cuál será el horario, la ubicación del despacho, teléfonos, ...?', f.s1_contacto);
+        addQA('6. ¿Cuál es vuestra filosofía de trabajo?', f.s1_filosofia);
+
+        addSectionTitle('2. Sobre el producto/s o servicio/s');
+        addQA('1. ¿En qué consiste tu producto/s o servicio/s?', f.s2_producto);
+        addQA('2. ¿Cómo es el proceso de fabricación?', f.s2_fabricacion);
+        addQA('3. ¿Algo que destacar que pueda resultar interesante a la hora de comunicar?', f.s2_destacar);
+        addQA('4. ¿Cuál será el precio medio?', f.s2_precio);
+        addQA('5. ¿Qué competencia directa tienes?', f.s2_competencia);
+        addQA('6. ¿Por qué alguien debería comprar tu marca y no la de la competencia? ¿Qué valores diferenciales tendrá tu marca?', f.s2_diferencial);
+
+        addSectionTitle('3. Sobre la marca y su personalidad');
+        addQA('1. ¿A quién te quieres dirigir? ¿Cómo son?', f.s3_publico);
+        addQA('2. ¿Cómo quieres comunicarte con tu público?', f.s3_comunicacion);
+        addQA('3. ¿Has hecho algo de comunicación hasta ahora?', f.s3_comunicacion_previa);
+        addQA('4. Del feedback que has podido recabar hasta ahora acerca de tu marca, ¿qué conclusiones sacas?', f.s3_feedback);
+        addQA('5. ¿Qué marcas te gustan y razones?', f.s3_referentes);
+        addQA('6. ¿Cómo quieres que sea tu marca?', f.s3_como_marca);
+
+        checkPage(24);
+        y += 2;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(31, 36, 33);
+        doc.text('Matriz de personalidad de marca (2 es más que 1, 0 es neutro):', margin, y);
+        y += 6;
+
+        state.matrix.forEach((m) => {
+          checkPage(7);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          doc.setTextColor(50, 54, 51);
+          doc.text(doc.splitTextToSize(m.left, 54)[0], margin + 52, y, { align: 'right' });
+
+          doc.setFont('courier', 'bold');
+          doc.setFontSize(8);
+          doc.setTextColor(180, 83, 60);
+          doc.text(formatMatrixValue(m), pageW / 2, y, { align: 'center' });
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          doc.setTextColor(50, 54, 51);
+          doc.text(doc.splitTextToSize(m.right, 54)[0], pageW - margin - 52, y, { align: 'left' });
+
+          doc.setDrawColor(235, 230, 222);
+          doc.setLineWidth(0.2);
+          doc.line(margin, y + 2, margin + contentW, y + 2);
+          y += 6.2;
+        });
+
+        addSectionTitle('4. Ejercicio de personalidad');
+        addQA('Un animal:', f.s4_animal);
+        addQA('Un tipo de persona/s:', f.s4_persona);
+        addQA('Un paisaje:', f.s4_paisaje);
+        addQA('Un medio de transporte/vehículo:', f.s4_transporte);
+        addQA('Un color:', f.s4_color);
+        addQA('Un objeto personal:', f.s4_objeto);
+        addQA('Un tipo de letra:', f.s4_letra);
+
+        const totalPages = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= totalPages; i++) {
+          doc.setPage(i);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(150, 150, 145);
+          doc.text(`Página ${i} de ${totalPages}`, pageW - margin, pageH - 8, { align: 'right' });
+        }
+
+        const safeName = sanitizeFilename(brandTitle);
+        lastPdfName = `Brief_${safeName}.pdf`;
+        lastPdfBlob = doc.output('blob');
+        lastPdfFile = new File([lastPdfBlob], lastPdfName, { type: 'application/pdf' });
+        return { blob: lastPdfBlob, file: lastPdfFile, filename: lastPdfName };
+      }
+
+      // Abrir siempre el modal unificado (no auto-abre la hoja nativa de Windows)
+      function openShareModal() {
+        if (modalFallbackNotice) modalFallbackNotice.classList.add('hidden');
+        if (shareModal) {
+          shareModal.classList.remove('hidden');
+          shareModal.classList.add('flex');
+        }
+      }
+
+      function closeShareModal() {
+        if (shareModal) {
+          shareModal.classList.add('hidden');
+          shareModal.classList.remove('flex');
+        }
+      }
+
+      function handleSendFlow() {
+        if (!validateCurrentStep()) return;
+        try {
+          const { filename } = generatePdfBlob();
+          const labelEl = document.getElementById('pdf-filename-label');
+          if (labelEl) labelEl.textContent = filename;
+          openShareModal();
+        } catch (err) {
+          console.error('Error generando PDF:', err);
+          showToast('Ocurrió un error al generar el PDF. Intenta de nuevo.');
+        }
+      }
+
+      function downloadPdf() {
+        if (!lastPdfBlob) generatePdfBlob();
+        const url = URL.createObjectURL(lastPdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = lastPdfName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('PDF descargado');
+      }
+
+      if (submitBtn) submitBtn.addEventListener('click', handleSendFlow);
+
+      const closeModalBtn = document.getElementById('close-modal-btn');
+      if (closeModalBtn) closeModalBtn.addEventListener('click', closeShareModal);
+      if (shareModal) {
+        shareModal.addEventListener('click', (e) => {
+          if (e.target === shareModal) closeShareModal();
+        });
+      }
+
+      const nativeShareBtn = document.getElementById('modal-native-share');
+      if (nativeShareBtn) {
+        nativeShareBtn.addEventListener('click', async () => {
+          if (!lastPdfFile) generatePdfBlob();
+          const canNativeShareFiles =
+            typeof navigator !== 'undefined' &&
+            typeof navigator.share === 'function' &&
+            typeof navigator.canShare === 'function' &&
+            navigator.canShare({ files: [lastPdfFile] });
+
+          if (canNativeShareFiles) {
+            try {
+              await navigator.share({
+                title: `Brief de marca - ${getBrandNameClean()}`,
+                text: 'Aquí tienes mis respuestas al cuestionario de marca.',
+                files: [lastPdfFile],
+              });
+              showToast('¡Compartido con éxito!');
+            } catch (err) {
+              if (err && err.name !== 'AbortError') {
+                if (modalFallbackNotice) modalFallbackNotice.classList.remove('hidden');
+                showToast('Usa "Descargar PDF" si no se abrió el menú.');
+              }
+            }
+          } else {
+            if (modalFallbackNotice) modalFallbackNotice.classList.remove('hidden');
+            showToast('Compartir no disponible aquí. Usa "Descargar PDF".');
+          }
+        });
+      }
+
+      const downloadBtn = document.getElementById('modal-download-btn');
+      if (downloadBtn) downloadBtn.addEventListener('click', downloadPdf);
+
+      const copyBtn = document.getElementById('modal-copy-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const text = buildTextSummary();
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('Resumen copiado al portapapeles');
+          } catch (err) {
+            showToast('No se pudo copiar automáticamente');
+          }
+          ta.remove();
+        });
+      }
+
+      // Reiniciar cuestionario
+      const resetBtn = document.getElementById('reset-btn');
+      const cancelResetBtn = document.getElementById('cancel-reset-btn');
+      const confirmResetBtn = document.getElementById('confirm-reset-btn');
+
+      if (resetBtn && resetModal) {
+        resetBtn.addEventListener('click', () => {
+          resetModal.classList.remove('hidden');
+          resetModal.classList.add('flex');
+        });
+      }
+      if (cancelResetBtn && resetModal) {
+        cancelResetBtn.addEventListener('click', () => {
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+        });
+      }
+      if (confirmResetBtn && resetModal) {
+        confirmResetBtn.addEventListener('click', () => {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (err) {
+            console.warn('No se pudo limpiar localStorage:', err);
+          }
+          state = {
+            fields: {},
+            matrix: JSON.parse(JSON.stringify(DEFAULT_MATRIX)),
+          };
+          if (formEl) {
+            formEl.querySelectorAll('[name]').forEach((el) => {
+              el.value = '';
+            });
+          }
+          document.querySelectorAll('.field-invalid').forEach((el) => el.classList.remove('field-invalid'));
+          maxUnlockedStep = 1;
+          renderMatrix();
+          renderFontOptions();
+          goToStep(1);
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+          showToast('Cuestionario reiniciado');
+        });
+      }
+
+      // Inicialización
+      loadState();
+      renderMatrix();
+      renderFontOptions();
+      goToStep(1);
+    });
+  </script>
+</body>
+</html>
